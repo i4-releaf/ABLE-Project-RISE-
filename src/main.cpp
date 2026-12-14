@@ -20,7 +20,7 @@
  *    DS18B20 waterproof probe       → GPIO4  (4.7k pull-up to 3V3)
  *    JSN-SR04T ultrasonic           → TRIG GPIO13, ECHO 2k/3.3k divider → GPIO32
  *    MPU6050 (0x68) + BMP280 (0x76) → I2C GPIO21 SDA / GPIO22 SCL
- *    SX1276 LoRa RA-02 (433 MHz)    → SPI 18/19/23/5, RST 26, DIO0 27
+ *    SX1276 LoRa module (915 MHz)   → SPI 18/19/23/5, RST 26, DIO0 27
  *    Air780E GSM (4G Cat.1)         → UART2 115200: module TXD→GPIO16, RXD←GPIO17
  *    12 V siren via Q1 MOSFET       → GPIO25 (100 ohm gate, 100k pull-down,
  *                                     1N4007 flyback across the siren)
@@ -87,12 +87,14 @@
 const char *SMS_RECIPIENTS[] = { "+639XXXXXXXXX", "+639YYYYYYYYY" };
 const int   SMS_RECIPIENT_COUNT = 2;
 
-// LoRa radio — 433 MHz ISM, conservative link settings for a vegetated slope.
-#define LORA_FREQ      433E6
+// LoRa radio — 915 MHz ISM (fitted module is 915, not 433), conservative link
+// settings for a vegetated slope. A 915 module driven at 433 is badly mismatched:
+// the matching network and antenna are tuned for 915, so almost nothing radiates.
+#define LORA_FREQ      915E6
 #define LORA_SF        10         // spreading factor
 #define LORA_BW        125E3      // bandwidth
 #define LORA_SYNCWORD  0x12
-#define LORA_TX_POWER  17         // dBm (RA-02, antenna MUST be attached)
+#define LORA_TX_POWER  17         // dBm (antenna MUST be attached: ~8.2 cm quarter-wave at 915)
 
 // Field-mode power discipline
 #define GSM_WINDOW_MS   (60UL * 60UL * 1000UL)  // GSM awake 1 hour per window
@@ -866,7 +868,7 @@ void setup() {
     LoRa.setSyncWord(LORA_SYNCWORD);
     LoRa.setTxPower(LORA_TX_POWER);
   }
-  Serial.println("LoRa: " + String(loraOK) + (loraOK ? "" : " - CHECK THE 17.3 cm ANTENNA"));
+  Serial.println("LoRa: " + String(loraOK) + (loraOK ? "" : " - CHECK WIRING AND THE 915 MHz ANTENNA"));
   if (loraOK) {
     Serial.printf("[LORA] cfg %.1f MHz SF%d BW%ld Hz sync=0x%02X tx=%d dBm PA_BOOST\n",
                   LORA_FREQ / 1000000.0, LORA_SF, (long)LORA_BW, LORA_SYNCWORD, LORA_TX_POWER);

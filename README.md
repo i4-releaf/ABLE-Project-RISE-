@@ -2,7 +2,7 @@
 
 ESP32 probe firmware, REV 3 full build (`ABLE-3.1`): SW420 vibration module,
 tipping-bucket rain gauge, red alert LED, plus soil moisture, pore pressure,
-DS18B20, MPU6050, BMP280, JSN-SR04T, SX1276 LoRa RA-02 (433 MHz), Air780E GSM
+DS18B20, MPU6050, BMP280, JSN-SR04T, SX1276 LoRa (915 MHz), Air780E GSM
 and a 12 V siren. Three units; Unit 1 is the SMS gateway.
 
 ## Layout
@@ -42,7 +42,7 @@ $pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
 A gateway can never print `[LORA RX]` without a second transmitter — the radio is
 half-duplex. Flash a second board, then:
 
-1. Gateway: press `i` — expect `ok=1`, and the boot line `[LORA] cfg 433.0 MHz …`.
+1. Gateway: press `i` - expect `ok=1`, and the boot line `[LORA] cfg 915.0 MHz …`.
 2. Second board: press `l` — expect `[LORA TX] ABLE,1,TEST,…`.
 3. Gateway: expect `[LORA RX] … (RSSI=… dBm, SNR=… dB)`.
 
