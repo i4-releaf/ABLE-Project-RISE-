@@ -1,0 +1,6 @@
+Adafruit MPU6050
+Adafruit BMP280 Library
+Adafruit Unified Sensor
+OneWire
+DallasTemperature
+LoRa

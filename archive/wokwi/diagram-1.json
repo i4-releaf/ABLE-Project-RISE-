@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "author": "ABLE — Group 3, 12 STEM I (Project RISE)",
+  "editor": "https://wokwi.com",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 20,
+      "left": 380,
+      "attrs": {},
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potSoil",
+      "top": 40,
+      "left": 40,
+      "attrs": {
+        "value": "300"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potRain",
+      "top": 240,
+      "left": 40,
+      "attrs": {
+        "value": "900"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potVib",
+      "top": 440,
+      "left": 40,
+      "attrs": {
+        "value": "0"
+      }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "potPress",
+      "top": 640,
+      "left": 20,
+      "attrs": {
+        "value": "180",
+        "travelLength": "60"
+      }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "mpu1",
+      "top": 40,
+      "left": 700,
+      "attrs": {
+        "accelX": "0",
+        "accelY": "0",
+        "accelZ": "1",
+        "temperature": "24"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds1",
+      "top": 260,
+      "left": 720,
+      "attrs": {
+        "temperature": "22"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "hc1",
+      "top": 420,
+      "left": 680,
+      "attrs": {
+        "distance": "200"
+      }
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "la1",
+      "top": 640,
+      "left": 640,
+      "attrs": {
+        "channelNames": "GSM_TX2,GSM_RX2,LORA_SCK,LORA_MOSI,LORA_MISO,LORA_NSS,LORA_RST,LORA_DIO0",
+        "bufferSize": "1000000"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer1",
+      "top": 40,
+      "left": 1020,
+      "attrs": {
+        "volume": "0.8"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledStrobe",
+      "top": 220,
+      "left": 1040,
+      "attrs": {
+        "color": "white",
+        "lightColor": "#FFD400",
+        "label": "STROBE"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledStatus",
+      "top": 380,
+      "left": 1040,
+      "attrs": {
+        "color": "yellow",
+        "label": "STATUS"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rLed",
+      "top": 470,
+      "left": 1020,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rPu",
+      "top": 330,
+      "left": 940,
+      "attrs": {
+        "value": "4700"
+      },
+      "rotate": 90
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 900,
+      "left": 1040,
+      "attrs": {
+        "horn": "single"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tTitle",
+      "top": -30,
+      "left": 40,
+      "attrs": {
+        "text": "ABLE PROBE UNIT — WOKWI SIMULATION · resolved design (Group 3, 12 STEM I)\nReal parts: ESP32 DevKit V1, MPU6050, DS18B20. Stand-ins are labeled below."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tSoil",
+      "top": 120,
+      "left": 40,
+      "attrs": {
+        "text": "STAND-IN: capacitive soil moisture v1.2 → potSoil (knob up = wetter) → D34"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tRain",
+      "top": 320,
+      "left": 40,
+      "attrs": {
+        "text": "STAND-IN: rain board FC-37 → potRain (knob up = wetter) → VN/39"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tVib",
+      "top": 520,
+      "left": 40,
+      "attrs": {
+        "text": "STAND-IN: piezo vibration 801S → potVib (knob up = tremor) → VP/36"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tPress",
+      "top": 760,
+      "left": 20,
+      "attrs": {
+        "text": "STAND-IN: 5 V pressure transducer → potPress → D35.  REAL BUILD: SIG passes a 10k/20k divider first (Wokwi analog nets don't simulate dividers)."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tHc",
+      "top": 580,
+      "left": 660,
+      "attrs": {
+        "text": "STAND-IN: JSN-SR04T → HC-SR04 part (slider = distance 2–400 cm).  REAL BUILD: ECHO passes a 2k/3.3k divider → D32."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tLa",
+      "top": 600,
+      "left": 660,
+      "attrs": {
+        "text": ""
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tMpu",
+      "top": 190,
+      "left": 700,
+      "attrs": {
+        "text": "MPU6050 (0x68) on I2C D21/D22.  BMP280 (0x76) shares this bus in the real build — no Wokwi part exists, so its channel is simulated in code."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tDs",
+      "top": 300,
+      "left": 830,
+      "attrs": {
+        "text": "4.7k pull-up (rPu)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tBuz",
+      "top": 140,
+      "left": 1020,
+      "attrs": {
+        "text": "STAND-IN: 12 V siren → buzzer on D25.  REAL BUILD: Q1 MOSFET + MT3608 12 V rail."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tStrobe",
+      "top": 300,
+      "left": 1000,
+      "attrs": {
+        "text": "LOGIC ANALYZER = visible stand-in for Air780E GSM + SX1276 LoRa (no Wokwi parts)\nCH0 GSM_TX2 (D17→) · CH1 GSM_RX2 (D16←) · CH2 LORA_SCK (D18) · CH3 LORA_MOSI (D23)\nCH4 LORA_MISO (D19) · CH5 LORA_NSS (D5) · CH6 LORA_RST (D26) · CH7 LORA_DIO0 (D27)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tLed",
+      "top": 480,
+      "left": 1000,
+      "attrs": {
+        "text": "Yellow status LED (D2, 220 Ω = rLed)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tServo",
+      "top": 1010,
+      "left": 900,
+      "attrs": {
+        "text": "D14: future warning-flag servo\n(Future Robotics Integration)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tPower",
+      "top": 900,
+      "left": 20,
+      "attrs": {
+        "text": "Power chain (solar → TP4056 → 18650 → 5 V boost → MT3608 12 V) is not simulated by Wokwi.  Here VIN = 5 V rail, 3V3 = 3.3 V rail, GND = common ground bus.  See ABLE_Wire_Mapping_Diagram.png for the real power tree."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "tRule",
+      "top": 860,
+      "left": 660,
+      "attrs": {
+        "text": "FIRMWARE RULE R1: siren first, SMS queued +3 s (peaks never overlap).\nAir780E GSM + SX1276 LoRa have no Wokwi parts — their lines are captured live on the logic analyzer (stop the sim, open the VCD to read AT bytes / SPI traffic)."
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:VIN",
+      "hc1:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:VIN",
+      "potPress:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:VIN",
+      "servo1:V+",
+      "red",
+      []
+    ],
+    [
+      "esp:3V3",
+      "potSoil:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:3V3",
+      "potRain:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:3V3",
+      "potVib:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:3V3",
+      "mpu1:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:3V3",
+      "ds1:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:3V3",
+      "rPu:2",
+      "orange",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "potSoil:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "potRain:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "potVib:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "potPress:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "mpu1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "ds1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "hc1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "buzzer1:1",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "servo1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "la1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "ledStrobe:C",
+      "black",
+      []
+    ],
+    [
+      "esp:GND.2",
+      "ledStatus:C",
+      "black",
+      []
+    ],
+    [
+      "potSoil:SIG",
+      "esp:D34",
+      "blue",
+      []
+    ],
+    [
+      "potPress:SIG",
+      "esp:D35",
+      "blue",
+      []
+    ],
+    [
+      "potVib:SIG",
+      "esp:VP",
+      "blue",
+      []
+    ],
+    [
+      "potRain:SIG",
+      "esp:VN",
+      "blue",
+      []
+    ],
+    [
+      "hc1:TRIG",
+      "esp:D13",
+      "blue",
+      []
+    ],
+    [
+      "hc1:ECHO",
+      "esp:D32",
+      "blue",
+      []
+    ],
+    [
+      "mpu1:SDA",
+      "esp:D21",
+      "green",
+      []
+    ],
+    [
+      "mpu1:SCL",
+      "esp:D22",
+      "green",
+      []
+    ],
+    [
+      "ds1:DQ",
+      "esp:D4",
+      "cyan",
+      []
+    ],
+    [
+      "ds1:DQ",
+      "rPu:1",
+      "cyan",
+      []
+    ],
+    [
+      "esp:TX2",
+      "la1:D0",
+      "gray",
+      []
+    ],
+    [
+      "esp:RX2",
+      "la1:D1",
+      "gray",
+      []
+    ],
+    [
+      "esp:D18",
+      "la1:D2",
+      "purple",
+      []
+    ],
+    [
+      "esp:D23",
+      "la1:D3",
+      "purple",
+      []
+    ],
+    [
+      "esp:D19",
+      "la1:D4",
+      "purple",
+      []
+    ],
+    [
+      "esp:D5",
+      "la1:D5",
+      "purple",
+      []
+    ],
+    [
+      "esp:D26",
+      "la1:D6",
+      "purple",
+      []
+    ],
+    [
+      "esp:D27",
+      "la1:D7",
+      "purple",
+      []
+    ],
+    [
+      "esp:D25",
+      "buzzer1:2",
+      "gold",
+      []
+    ],
+    [
+      "esp:D33",
+      "ledStrobe:A",
+      "gold",
+      []
+    ],
+    [
+      "esp:D2",
+      "rLed:1",
+      "gold",
+      []
+    ],
+    [
+      "rLed:2",
+      "ledStatus:A",
+      "gold",
+      []
+    ],
+    [
+      "esp:D14",
+      "servo1:PWM",
+      "limegreen",
+      []
+    ]
+  ]
+}
