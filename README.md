@@ -36,7 +36,8 @@ $pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
 `p` readable status · `a` force Tier-2 alert · `s` status line · `c` calibration ·
 `v` +1 vibration pulse · `b` +1 bucket tip · `r` clear rain window ·
 `d` drain 300 mAh · `g` reset fuel gauge · `l` send one LoRa test packet ·
-`i` LoRa radio status · `k` dry-run relay of a synthetic Unit-2 alert (no RF, no SMS).
+`i` LoRa radio status · `k` dry-run relay of a synthetic Unit-2 alert (no RF, no SMS) ·
+`m` modem status (`AT+CPIN?`, `AT+CSQ`, `AT+CREG?`) · `n` send one test SMS.
 
 ## LoRa bench test (needs two boards)
 

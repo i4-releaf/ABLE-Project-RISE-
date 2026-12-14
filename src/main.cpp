@@ -616,6 +616,27 @@ bool gsmAT(const String &cmd, const String &expect, unsigned long timeout) {
   Serial2.println(cmd);
   return gsmWaitFor(expect, timeout);
 }
+// Send one AT command and return the raw reply (CR/LF flattened to ' | ').
+// Used by the 'm' hook: CPIN? / CSQ / CREG? need their payload, not just OK.
+String gsmQuery(const String &cmd, unsigned long timeout) {
+  gsmFlush();
+  Serial2.println(cmd);
+  String resp = "";
+  unsigned long t0 = millis();
+  while (millis() - t0 < timeout) {
+    while (Serial2.available()) {
+      resp += (char)Serial2.read();
+    }
+    if (resp.indexOf("OK") >= 0 || resp.indexOf("ERROR") >= 0) {
+      break;
+    }
+    delay(10);
+  }
+  resp.replace("\r", "");
+  resp.replace("\n", " | ");
+  resp.trim();
+  return resp;
+}
 void gsmWake(bool awake) {
   // R4: CFUN=0 is airplane mode (near-idle current); CFUN=1 re-registers.
   if (awake && !gsmAwake) {
@@ -770,7 +791,8 @@ void evaluate() {
  *   v = force one SW420 pulse           b = force one bucket tip
  *   r = clear the 60-minute rain window d = simulate a 300 mAh drain
  *   g = reset the fuel gauge            l = send one LoRa test packet
- *   i = print LoRa radio status         k = dry-run relay of a fake Unit-2 alert */
+ *   i = print LoRa radio status         k = dry-run relay of a fake Unit-2 alert
+ *   m = modem status (CPIN/CSQ/CREG)    n = send one test SMS                    */
 void handleSerialTest() {
   while (Serial.available()) {
     char c = Serial.read();
@@ -833,6 +855,28 @@ void handleSerialTest() {
       String fake = "ABLE,2,AL,7,82.0,9.5,4,12.30,24.1,0.412,100.8,78,2,TIER2-WARNING";
       Serial.println("[TEST] injecting: " + fake);
       gatewayForward(fake, true);
+    }
+    if (c == 'm') {
+      // Modem / SIM health: SIM present, signal, network registration.
+      Serial.println("[GSM] waking modem if needed...");
+      if (!gsmAwake) {
+        gsmWake(true);                       // AT+CFUN=1, blocks ~12 s
+      }
+      Serial.println("[GSM] CPIN: " + gsmQuery("AT+CPIN?", 3000));
+      Serial.println("[GSM] CSQ:  " + gsmQuery("AT+CSQ", 3000));
+      Serial.println("[GSM] CREG: " + gsmQuery("AT+CREG?", 3000));
+      Serial.printf("[GSM] awake=%d powerSave=%d recipients=%d\n",
+                    gsmAwake, powerSave, SMS_RECIPIENT_COUNT);
+    }
+    if (c == 'n') {
+      // One-shot test SMS to the first configured recipient.
+      if (SMS_RECIPIENT_COUNT <= 0) {
+        Serial.println("[TEST] no SMS recipient configured");
+      } else {
+        Serial.println("[TEST] sending one test SMS to " + String(SMS_RECIPIENTS[0]));
+        bool ok = sendSms(SMS_RECIPIENTS[0], "ABLE test SMS from Unit " + String(NODE_ID));
+        Serial.println(ok ? "[TEST] test SMS OK" : "[TEST] test SMS FAILED");
+      }
     }
   }
 }
@@ -912,7 +956,7 @@ void setup() {
   Serial.printf("thresholds: vib %d/%d per 10 s, rain %.1f/%.1f mm/h (60 min), tilt %.0f/%.0f deg, P %.2f/%.2f MPa\n",
                 VIB_WARN, VIB_ALRM, RAIN_WARN_MM_H, RAIN_ALRM_MM_H, TILT_T2_DEG, TILT_T3_DEG,
                 PRESS_T2_MPA, PRESS_T3_MPA);
-  Serial.println("hooks: p=readable status a=alert s=status c=cal v=+pulse b=+tip r=clear rain d=drain g=gauge reset l=lora test i=lora info k=fake relay");
+  Serial.println("hooks: p=readable status a=alert s=status c=cal v=+pulse b=+tip r=clear rain d=drain g=gauge reset l=lora test i=lora info k=fake relay m=gsm status n=test sms");
 
   // boot self-test: red LED bright blink + yellow blip prove both LED chains
   redDuty(255);
