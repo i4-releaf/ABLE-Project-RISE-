@@ -690,20 +690,35 @@ void serviceAlerts() {
     smsPending = false;
   }
 }
-void gatewayForward(const String &line) {
+String fieldAt(const String &line, int index) {
+  int start = 0;
+  for (int i = 0; i < index; i++) {
+    int c = line.indexOf(',', start);
+    if (c < 0) {
+      return "";
+    }
+    start = c + 1;
+  }
+  int end = line.indexOf(',', start);
+  return (end < 0) ? line.substring(start) : line.substring(start, end);
+}
+void gatewayForward(const String &line, bool dryRun = false) {
   // Units 2/3 broadcast "ABLE,<id>,AL,..." — the gateway relays them by SMS.
+  // Packet fields: 0 ABLE, 1 node, 2 type, 3 seq, 4 soil, 5 tilt, 6 vib,
+  // 7 rain, 8 soilTemp, 9 press, 10 airPress, 11 lri, 12 tier, 13 optional.
   if (!IS_GATEWAY || smsPending) {
     return;
   }
-  int p1 = line.indexOf(','), p2 = line.indexOf(',', p1 + 1), p3 = line.indexOf(',', p2 + 1);
-  if (p1 < 0 || p2 < 0 || p3 < 0) {
+  if (fieldAt(line, 2) != "AL") {
     return;
   }
-  if (line.substring(p2 + 1, p3) != "AL") {
+  int src = fieldAt(line, 1).toInt();
+  int tierField = fieldAt(line, 12).toInt();
+  String body = "ABLE relay from Unit" + String(src) + " [" + tierName((AlertState)tierField) + "]";
+  if (dryRun) {
+    Serial.println("[RELAY] would SMS: " + body);
     return;
   }
-  int src = line.substring(p1 + 1, p2).toInt();
-  String body = "ABLE relay from Unit" + String(src) + " [" + tierName((AlertState)line.substring(p3 + 1).toInt()) + "]";
   siren(false);                       // never overlap with local siren draw
   for (int i = 0; i < SMS_RECIPIENT_COUNT; i++) {
     sendSms(SMS_RECIPIENTS[i], body);
@@ -755,7 +770,7 @@ void evaluate() {
  *   v = force one SW420 pulse           b = force one bucket tip
  *   r = clear the 60-minute rain window d = simulate a 300 mAh drain
  *   g = reset the fuel gauge            l = send one LoRa test packet
- *   i = print LoRa radio status                                              */
+ *   i = print LoRa radio status         k = dry-run relay of a fake Unit-2 alert */
 void handleSerialTest() {
   while (Serial.available()) {
     char c = Serial.read();
@@ -811,6 +826,13 @@ void handleSerialTest() {
       Serial.printf("[LORA] ok=%d lastRSSI=%d dBm lastSNR=%.1f dB\n",
                     loraOK, loraOK ? LoRa.packetRssi() : 0,
                     loraOK ? LoRa.packetSnr() : 0.0f);
+    }
+    if (c == 'k') {
+      // Synthesise an incoming Tier-2 alert from Unit 2 and exercise the relay
+      // path without RF or SMS (dry run).
+      String fake = "ABLE,2,AL,7,82.0,9.5,4,12.30,24.1,0.412,100.8,78,2,TIER2-WARNING";
+      Serial.println("[TEST] injecting: " + fake);
+      gatewayForward(fake, true);
     }
   }
 }
@@ -890,7 +912,7 @@ void setup() {
   Serial.printf("thresholds: vib %d/%d per 10 s, rain %.1f/%.1f mm/h (60 min), tilt %.0f/%.0f deg, P %.2f/%.2f MPa\n",
                 VIB_WARN, VIB_ALRM, RAIN_WARN_MM_H, RAIN_ALRM_MM_H, TILT_T2_DEG, TILT_T3_DEG,
                 PRESS_T2_MPA, PRESS_T3_MPA);
-  Serial.println("hooks: p=readable status a=alert s=status c=cal v=+pulse b=+tip r=clear rain d=drain g=gauge reset l=lora test i=lora info");
+  Serial.println("hooks: p=readable status a=alert s=status c=cal v=+pulse b=+tip r=clear rain d=drain g=gauge reset l=lora test i=lora info k=fake relay");
 
   // boot self-test: red LED bright blink + yellow blip prove both LED chains
   redDuty(255);

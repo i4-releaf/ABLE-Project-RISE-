@@ -35,7 +35,8 @@ $pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
 
 `p` readable status · `a` force Tier-2 alert · `s` status line · `c` calibration ·
 `v` +1 vibration pulse · `b` +1 bucket tip · `r` clear rain window ·
-`d` drain 300 mAh · `g` reset fuel gauge.
+`d` drain 300 mAh · `g` reset fuel gauge · `l` send one LoRa test packet ·
+`i` LoRa radio status · `k` dry-run relay of a synthetic Unit-2 alert (no RF, no SMS).
 
 ## LoRa bench test (needs two boards)
 
@@ -47,6 +48,11 @@ half-duplex. Flash a second board, then:
 3. Gateway: expect `[LORA RX] … (RSSI=… dBm, SNR=… dB)`.
 
 Also watch for the 10-minute `[LORA TX] … ST …` heartbeat on every unit.
+
+With a single board (no second radio) the RF link cannot be verified, but the
+gateway's receive/relay software path can: press `k` and expect
+`[RELAY] would SMS: ABLE relay from Unit2 [TIER2-WARNING]`. That exercises the
+packet parser, tier field and SMS body without transmitting anything.
 
 ## Before field use
 
